@@ -1,10 +1,13 @@
-
 package com.mycompany.dsa_project;
 
 import java.util.ArrayList;
 import java.util.Scanner;
-import java.io.*;
-
+import java.io.File;
+import java.io.FileWriter;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 class Product {
     String name;
@@ -42,12 +45,10 @@ public class DSA_project {
     static ArrayList<StockOrder> orders = new ArrayList<>();
 
     static int nextOrderID = 1;
-
     static String fileName = "inventory.txt";
 
     public static void main(String[] args) {
 
-        // Load previously saved data
         loadData();
 
         int choice;
@@ -108,7 +109,7 @@ public class DSA_project {
         } while (choice != 7);
     }
 
-    // View total quantity of all products
+    // 1. View total stock
     public static void viewTotalStock() {
 
         int total = 0;
@@ -117,44 +118,11 @@ public class DSA_project {
             total += products.get(i).quantity;
         }
 
-        System.out.println("Total Stock: " + total);
+        System.out.println("Total Stock Quantity: " + total);
     }
 
-    // View individual product stock
+    // 2. View individual product stock
     public static void viewProductStock() {
-
-        System.out.print("Enter product name: ");
-        String name = input.next();
-
-        for (int i = 0; i < products.size(); i++) {
-
-            if (products.get(i).name.equalsIgnoreCase(name)) {
-
-                System.out.println("Product: " + products.get(i).name);
-                System.out.println("Quantity: " + products.get(i).quantity);
-                System.out.println("Price: " + products.get(i).price);
-                return;
-            }
-        }
-
-        System.out.println("Product not found!");
-    }
-
-    // Calculate total stock value
-    public static void calculateStockValue() {
-
-        double total = 0;
-
-        for (int i = 0; i < products.size(); i++) {
-
-            total += products.get(i).quantity * products.get(i).price;
-        }
-
-        System.out.println("Total Stock Value: Rs. " + total);
-    }
-
-    // Place a new stock order
-    public static void placeOrder() {
 
         System.out.print("Enter product name: ");
         String name = input.next();
@@ -164,6 +132,11 @@ public class DSA_project {
         for (int i = 0; i < products.size(); i++) {
 
             if (products.get(i).name.equalsIgnoreCase(name)) {
+
+                System.out.println("Product: " + products.get(i).name);
+                System.out.println("Quantity: " + products.get(i).quantity);
+                System.out.println("Price: " + products.get(i).price);
+
                 found = true;
                 break;
             }
@@ -171,8 +144,29 @@ public class DSA_project {
 
         if (found == false) {
             System.out.println("Product not found!");
-            return;
         }
+    }
+
+    // 3. Calculate total stock value
+    public static void calculateStockValue() {
+
+        double totalValue = 0;
+
+        for (int i = 0; i < products.size(); i++) {
+
+            totalValue += products.get(i).quantity
+                    * products.get(i).price;
+        }
+
+        System.out.println("Total Stock Value: " + totalValue);
+    }
+
+    // 4. Place stock order
+    // Products do not need to exist in inventory
+    public static void placeOrder() {
+
+        System.out.print("Enter product name: ");
+        String name = input.next();
 
         System.out.print("Enter order quantity: ");
         int quantity = input.nextInt();
@@ -196,13 +190,15 @@ public class DSA_project {
         nextOrderID++;
     }
 
-    // Display pending orders
+    // 5. View pending orders
     public static void viewPendingOrders() {
 
         if (orders.isEmpty()) {
-            System.out.println("No pending orders.");
+            System.out.println("No pending orders!");
             return;
         }
+
+        System.out.println("\n===== PENDING ORDERS =====");
 
         for (int i = 0; i < orders.size(); i++) {
 
@@ -214,7 +210,7 @@ public class DSA_project {
         }
     }
 
-    // Receive an order and update inventory
+    // 6. Receive stock order
     public static void receiveOrder() {
 
         System.out.print("Enter Order ID: ");
@@ -224,76 +220,78 @@ public class DSA_project {
 
             if (orders.get(i).orderID == id) {
 
-                if (orders.get(i).received == false) {
+                String productName = orders.get(i).productName;
+                int quantity = orders.get(i).quantity;
 
-                    for (int j = 0; j < products.size(); j++) {
+                boolean found = false;
 
-                        if (products.get(j).name.equalsIgnoreCase(
-                                orders.get(i).productName)) {
+                // Search for product in inventory
+                for (int j = 0; j < products.size(); j++) {
 
-                            // Update product quantity
-                            products.get(j).quantity += orders.get(i).quantity;
+                    if (products.get(j).name.equalsIgnoreCase(productName)) {
 
-                            // Mark order as received
-                            orders.get(i).received = true;
+                        // Product already exists
+                        products.get(j).quantity += quantity;
 
-                            System.out.println("Order received successfully!");
-                            System.out.println("Updated "
-                                    + products.get(j).name
-                                    + " quantity: "
-                                    + products.get(j).quantity);
+                        found = true;
 
-                            // Remove order from pending list
-                            orders.remove(i);
+                        System.out.println("Order received successfully!");
+                        System.out.println("Updated "
+                                + products.get(j).name
+                                + " quantity: "
+                                + products.get(j).quantity);
 
-                            return;
-                        }
+                        break;
                     }
-
-                    System.out.println("Product not found!");
-                    return;
                 }
+
+                // Product does not exist, create a new object
+                if (found == false) {
+
+                    products.add(new Product(productName, quantity, 0));
+
+                    System.out.println("New product added to inventory!");
+                    System.out.println("Product: " + productName);
+                    System.out.println("Quantity: " + quantity);
+                }
+
+                // Remove order from pending orders
+                orders.remove(i);
+
+                return;
             }
         }
 
         System.out.println("Pending order ID not found!");
     }
 
-    // Reset all product quantities
+    // 7. Reset inventory
     public static void resetInventory() {
 
         System.out.print("Are you sure you want to reset inventory? (yes/no): ");
-        String confirm = input.next();
+        String answer = input.next();
 
-        if (confirm.equalsIgnoreCase("yes")) {
+        if (answer.equalsIgnoreCase("yes")) {
 
             for (int i = 0; i < products.size(); i++) {
-
                 products.get(i).quantity = 0;
             }
 
-            System.out.println("Inventory successfully reset!");
-            System.out.println("All product quantities are now 0.");
-            System.out.println("Total stock value is now Rs. 0.");
-        }
-
-        else {
+            System.out.println("Inventory reset successfully!");
+        } else {
             System.out.println("Inventory reset cancelled.");
         }
     }
 
-    // Save products and orders to text file
+    // 8. Save data to text file
     public static void saveData() {
 
         try {
 
-            PrintWriter writer = new PrintWriter(
-                    new FileWriter(fileName));
+            PrintWriter writer = new PrintWriter(new FileWriter(fileName));
 
-            // Save next order ID
             writer.println("NEXT|" + nextOrderID);
 
-            // Save products
             for (int i = 0; i < products.size(); i++) {
 
                 Product p = products.get(i);
@@ -302,15 +300,13 @@ public class DSA_project {
                         + p.quantity + "|" + p.price);
             }
 
-            // Save pending orders
             for (int i = 0; i < orders.size(); i++) {
 
                 StockOrder o = orders.get(i);
 
                 writer.println("O|" + o.orderID + "|"
                         + o.productName + "|"
-                        + o.quantity + "|"
-                        + o.supplier);
+                        + o.quantity + "|" + o.supplier);
             }
 
             writer.close();
@@ -324,12 +320,11 @@ public class DSA_project {
         }
     }
 
-    // Load products and orders from text file
+    // 9. Load data from text file
     public static void loadData() {
 
         File file = new File(fileName);
 
-        // If file does not exist, create initial inventory
         if (!file.exists()) {
 
             System.out.println("No saved data found.");
@@ -345,8 +340,7 @@ public class DSA_project {
 
         try {
 
-            BufferedReader reader = new BufferedReader(
-                    new FileReader(file));
+            BufferedReader reader = new BufferedReader(new FileReader(file));
 
             String line;
 
@@ -354,24 +348,19 @@ public class DSA_project {
 
                 String[] data = line.split("\\|");
 
-                // Load next order ID
                 if (data[0].equals("NEXT")) {
 
                     nextOrderID = Integer.parseInt(data[1]);
-                }
 
-                // Load products
-                else if (data[0].equals("P")) {
+                } else if (data[0].equals("P")) {
 
                     String name = data[1];
                     int quantity = Integer.parseInt(data[2]);
                     double price = Double.parseDouble(data[3]);
 
                     products.add(new Product(name, quantity, price));
-                }
 
-                // Load pending orders
-                else if (data[0].equals("O")) {
+                } else if (data[0].equals("O")) {
 
                     int id = Integer.parseInt(data[1]);
                     String productName = data[2];

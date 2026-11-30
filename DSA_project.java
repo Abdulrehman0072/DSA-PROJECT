@@ -62,7 +62,8 @@ public class DSA_project {
             System.out.println("5. View Pending Orders");
             System.out.println("6. Receive Stock Order");
             System.out.println("7. Exit");
-            System.out.println("8. Reset Inventory");
+            System.out.println("8. Display Quantity of a Single Item");
+            System.out.println("9. Reset Inventory");
 
             System.out.print("Enter your choice: ");
             choice = input.nextInt();
@@ -99,6 +100,10 @@ public class DSA_project {
                     break;
 
                 case 8:
+                    displayItemQuantity();
+                    break;
+
+                case 9:
                     resetInventory();
                     break;
 
@@ -162,7 +167,7 @@ public class DSA_project {
     }
 
     // 4. Place stock order
-    // Products do not need to exist in inventory
+    // Allows ordering products that do not exist in inventory
     public static void placeOrder() {
 
         System.out.print("Enter product name: ");
@@ -245,7 +250,7 @@ public class DSA_project {
                     }
                 }
 
-                // Product does not exist, create a new object
+                // Create a new product if it does not exist
                 if (found == false) {
 
                     products.add(new Product(productName, quantity, 0));
@@ -265,7 +270,33 @@ public class DSA_project {
         System.out.println("Pending order ID not found!");
     }
 
-    // 7. Reset inventory
+    // 8. Display quantity of a single item
+    public static void displayItemQuantity() {
+
+        System.out.print("Enter product name: ");
+        String name = input.next();
+
+        boolean found = false;
+
+        for (int i = 0; i < products.size(); i++) {
+
+            if (products.get(i).name.equalsIgnoreCase(name)) {
+
+                System.out.println("Total quantity of "
+                        + products.get(i).name + ": "
+                        + products.get(i).quantity);
+
+                found = true;
+                break;
+            }
+        }
+
+        if (found == false) {
+            System.out.println("Product not found!");
+        }
+    }
+
+    // 9. Reset inventory
     public static void resetInventory() {
 
         System.out.print("Are you sure you want to reset inventory? (yes/no): ");
@@ -278,12 +309,14 @@ public class DSA_project {
             }
 
             System.out.println("Inventory reset successfully!");
+
         } else {
+
             System.out.println("Inventory reset cancelled.");
         }
     }
 
-    // 8. Save data to text file
+    // Save data to text file
     public static void saveData() {
 
         try {
@@ -320,7 +353,7 @@ public class DSA_project {
         }
     }
 
-    // 9. Load data from text file
+    // Load data from text file
     public static void loadData() {
 
         File file = new File(fileName);

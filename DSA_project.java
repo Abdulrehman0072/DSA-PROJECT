@@ -2,12 +2,7 @@ package com.mycompany.dsa_project;
 
 import java.util.ArrayList;
 import java.util.Scanner;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
 
 class Product {
     String name;
@@ -113,8 +108,6 @@ public class DSA_project {
 
         } while (choice != 7);
     }
-
-    // 1. View total stock
     public static void viewTotalStock() {
 
         int total = 0;
@@ -126,7 +119,6 @@ public class DSA_project {
         System.out.println("Total Stock Quantity: " + total);
     }
 
-    // 2. View individual product stock
     public static void viewProductStock() {
 
         System.out.print("Enter product name: ");
@@ -152,7 +144,6 @@ public class DSA_project {
         }
     }
 
-    // 3. Calculate total stock value
     public static void calculateStockValue() {
 
         double totalValue = 0;
@@ -165,9 +156,6 @@ public class DSA_project {
 
         System.out.println("Total Stock Value: " + totalValue);
     }
-
-    // 4. Place stock order
-    // Allows ordering products that do not exist in inventory
     public static void placeOrder() {
 
         System.out.print("Enter product name: ");
@@ -195,7 +183,6 @@ public class DSA_project {
         nextOrderID++;
     }
 
-    // 5. View pending orders
     public static void viewPendingOrders() {
 
         if (orders.isEmpty()) {
@@ -215,7 +202,6 @@ public class DSA_project {
         }
     }
 
-    // 6. Receive stock order
     public static void receiveOrder() {
 
         System.out.print("Enter Order ID: ");
@@ -229,17 +215,13 @@ public class DSA_project {
                 int quantity = orders.get(i).quantity;
 
                 boolean found = false;
-
                 // Search for product in inventory
                 for (int j = 0; j < products.size(); j++) {
 
                     if (products.get(j).name.equalsIgnoreCase(productName)) {
-
                         // Product already exists
                         products.get(j).quantity += quantity;
-
                         found = true;
-
                         System.out.println("Order received successfully!");
                         System.out.println("Updated "
                                 + products.get(j).name

@@ -94,10 +94,6 @@ public class DSA_project {
                     System.out.println("Exiting system...");
                     break;
 
-                case 8:
-                    displayItemQuantity();
-                    break;
-
                 case 9:
                     resetInventory();
                     break;

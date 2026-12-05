@@ -58,8 +58,7 @@ public class DSA_project {
             System.out.println("5. View Pending Orders");
             System.out.println("6. Receive Stock Order");
             System.out.println("7. Exit");
-            System.out.println("8. Display Quantity of a Single Item");
-            System.out.println("9. Reset Inventory");
+            System.out.println("8. Reset Inventory");
 
             System.out.print("Enter your choice: ");
             choice = input.nextInt();
@@ -95,7 +94,7 @@ public class DSA_project {
                     System.out.println("Exiting system...");
                     break;
 
-                case 9:
+                case 8:
                     resetInventory();
                     break;
 

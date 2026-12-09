@@ -256,17 +256,7 @@ public class DSA_project {
 
         boolean found = false;
 
-        for (int i = 0; i < products.size(); i++) {
-
-            if (products.get(i).name.equalsIgnoreCase(name)) {
-
-                System.out.println("Total quantity of "
-                        + products.get(i).name + ": "
-                        + products.get(i).quantity);
-
-                found = true;
-                break;
-            }
+       
         }
 
         if (found == false) {

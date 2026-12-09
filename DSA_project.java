@@ -284,7 +284,6 @@ public class DSA_project {
         }
     }
 
-    // Save data to text file
     public static void saveData() {
 
         try {

@@ -321,7 +321,6 @@ public class DSA_project {
         }
     }
 
-    // Load data from text file
     public static void loadData() {
 
         File file = new File(fileName);

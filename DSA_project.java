@@ -250,18 +250,8 @@ public class DSA_project {
 
     // 8. Display quantity of a single item
     public static void displayItemQuantity() {
-
         System.out.print("Enter product name: ");
         String name = input.next();
-
-        boolean found = false;
-
-       
-        }
-
-        if (found == false) {
-            System.out.println("Product not found!");
-        }
     }
 
     // 9. Reset inventory

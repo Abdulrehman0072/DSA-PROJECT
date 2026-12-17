@@ -247,13 +247,6 @@ public class DSA_project {
 
         System.out.println("Pending order ID not found!");
     }
-
-    // 8. Display quantity of a single item
-    public static void displayItemQuantity() {
-        System.out.print("Enter product name: ");
-        String name = input.next();
-    }
-
     // 9. Reset inventory
     public static void resetInventory() {
 

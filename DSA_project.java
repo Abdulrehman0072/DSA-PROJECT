@@ -59,6 +59,7 @@ public class DSA_project {
             System.out.println("6. Receive Stock Order");
             System.out.println("7. Exit");
             System.out.println("8. Reset Inventory");
+            System.out.println("9. Display All Inventory Items");
 
             System.out.print("Enter your choice: ");
             choice = input.nextInt();
@@ -98,12 +99,17 @@ public class DSA_project {
                     resetInventory();
                     break;
 
+                case 9:
+                    displayAllItems();
+                    break;
+
                 default:
                     System.out.println("Invalid choice!");
             }
 
         } while (choice != 7);
     }
+
     public static void viewTotalStock() {
 
         int total = 0;
@@ -126,9 +132,14 @@ public class DSA_project {
 
             if (products.get(i).name.equalsIgnoreCase(name)) {
 
+                double totalValue = products.get(i).quantity
+                        * products.get(i).price;
+
+                System.out.println("\n===== PRODUCT DETAILS =====");
                 System.out.println("Product: " + products.get(i).name);
                 System.out.println("Quantity: " + products.get(i).quantity);
-                System.out.println("Price: " + products.get(i).price);
+                System.out.println("Individual Price: " + products.get(i).price);
+                System.out.println("Total Stock Value: " + totalValue);
 
                 found = true;
                 break;
@@ -152,6 +163,7 @@ public class DSA_project {
 
         System.out.println("Total Stock Value: " + totalValue);
     }
+
     public static void placeOrder() {
 
         System.out.print("Enter product name: ");
@@ -211,13 +223,14 @@ public class DSA_project {
                 int quantity = orders.get(i).quantity;
 
                 boolean found = false;
-                // Search for product in inventory
+
                 for (int j = 0; j < products.size(); j++) {
 
                     if (products.get(j).name.equalsIgnoreCase(productName)) {
-                        // Product already exists
+
                         products.get(j).quantity += quantity;
                         found = true;
+
                         System.out.println("Order received successfully!");
                         System.out.println("Updated "
                                 + products.get(j).name
@@ -228,7 +241,6 @@ public class DSA_project {
                     }
                 }
 
-                // Create a new product if it does not exist
                 if (found == false) {
 
                     products.add(new Product(productName, quantity, 0));
@@ -236,9 +248,9 @@ public class DSA_project {
                     System.out.println("New product added to inventory!");
                     System.out.println("Product: " + productName);
                     System.out.println("Quantity: " + quantity);
+                    System.out.println("Individual Price: 0.0");
                 }
 
-                // Remove order from pending orders
                 orders.remove(i);
 
                 return;
@@ -247,7 +259,7 @@ public class DSA_project {
 
         System.out.println("Pending order ID not found!");
     }
-    // 9. Reset inventory
+
     public static void resetInventory() {
 
         System.out.print("Are you sure you want to reset inventory? (yes/no): ");
@@ -265,6 +277,38 @@ public class DSA_project {
 
             System.out.println("Inventory reset cancelled.");
         }
+    }
+
+    public static void displayAllItems() {
+
+        if (products.isEmpty()) {
+            System.out.println("Inventory is empty!");
+            return;
+        }
+
+        System.out.println("\n===== COMPLETE INVENTORY =====");
+
+        double grandTotal = 0;
+        int totalQuantity = 0;
+
+        for (int i = 0; i < products.size(); i++) {
+
+            Product p = products.get(i);
+
+            double totalValue = p.quantity * p.price;
+
+            System.out.println("\nProduct: " + p.name);
+            System.out.println("Quantity: " + p.quantity);
+            System.out.println("Individual Price: " + p.price);
+            System.out.println("Total Stock Value: " + totalValue);
+
+            totalQuantity += p.quantity;
+            grandTotal += totalValue;
+        }
+
+        System.out.println("\n==============================");
+        System.out.println("Total Items Quantity: " + totalQuantity);
+        System.out.println("Grand Total Stock Value: " + grandTotal);
     }
 
     public static void saveData() {

@@ -1,3 +1,4 @@
+
 package com.mycompany.dsa_project;
 
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ public class DSA_project {
             System.out.println("7. Exit");
             System.out.println("8. Reset Inventory");
             System.out.println("9. Display All Inventory Items");
+            System.out.println("10. Remove Stock items");
 
             System.out.print("Enter your choice: ");
             choice = input.nextInt();
@@ -101,6 +103,9 @@ public class DSA_project {
 
                 case 9:
                     displayAllItems();
+                    break;
+                case 10:
+                    removeStock();
                     break;
 
                 default:

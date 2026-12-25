@@ -80,14 +80,10 @@ public class DSA_project {
                 BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         String[] names = {
-            "View Total Stock",
-            "View Individual Product Stock",
-            "View Total Stock Value",
             "Place Stock Order",
             "View Pending Orders",
             "Receive Stock Order",
             "Reset Inventory",
-            "Display All Inventory Items",
             "Remove Stock Items",
             "Exit"
         };
@@ -110,7 +106,7 @@ public class DSA_project {
 
         frame.add(new JScrollPane(output), BorderLayout.CENTER);
 
-        displayAllItems();
+        output.setText("Welcome to the Clothing Inventory System!");
 
         frame.setVisible(true);
     }
@@ -118,42 +114,26 @@ public class DSA_project {
     static void handleChoice(int choice) {
         switch (choice) {
             case 0:
-                viewTotalStock();
-                break;
-
-            case 1:
-                viewProductStock();
-                break;
-
-            case 2:
-                calculateStockValue();
-                break;
-
-            case 3:
                 placeOrder();
                 break;
 
-            case 4:
+            case 1:
                 viewPendingOrders();
                 break;
 
-            case 5:
+            case 2:
                 receiveOrder();
                 break;
 
-            case 6:
+            case 3:
                 resetInventory();
                 break;
 
-            case 7:
-                displayAllItems();
-                break;
-
-            case 8:
+            case 4:
                 removeStock();
                 break;
 
-            case 9:
+            case 5:
                 exitSystem();
                 break;
         }
@@ -203,53 +183,6 @@ public class DSA_project {
         return null;
     }
 
-    static void viewTotalStock() {
-        int total = 0;
-
-        for (int i = 0; i < products.size(); i++) {
-            total += products.get(i).quantity;
-        }
-
-        output.setText("Total Stock Quantity: " + total);
-    }
-
-    static void viewProductStock() {
-        String name = ask("Enter product name:");
-
-        if (name == null) {
-            return;
-        }
-
-        for (int i = 0; i < products.size(); i++) {
-            Product p = products.get(i);
-
-            if (p.name.equalsIgnoreCase(name)) {
-                output.setText(
-                        "===== PRODUCT DETAILS =====\n\n"
-                        + "Product: " + p.name
-                        + "\nQuantity: " + p.quantity
-                        + "\nIndividual Price: " + p.price
-                        + "\nTotal Stock Value: "
-                        + (p.quantity * p.price));
-
-                return;
-            }
-        }
-
-        output.setText("Product not found!");
-    }
-
-    static void calculateStockValue() {
-        double total = 0;
-
-        for (int i = 0; i < products.size(); i++) {
-            total += products.get(i).quantity
-                    * products.get(i).price;
-        }
-
-        output.setText("Total Stock Value: " + total);
-    }
-
     static void placeOrder() {
         String name = ask("Enter product name:");
 
@@ -273,8 +206,11 @@ public class DSA_project {
                 nextOrderID, name, quantity, supplier));
 
         output.setText(
-                "Order placed successfully!\nOrder ID: "
-                + nextOrderID);
+                "Order placed successfully!\n"
+                + "Order ID: " + nextOrderID
+                + "\nProduct: " + name
+                + "\nQuantity: " + quantity
+                + "\nSupplier: " + supplier);
 
         nextOrderID++;
 
@@ -300,6 +236,7 @@ public class DSA_project {
         }
 
         output.setText(result);
+        output.setCaretPosition(0);
     }
 
     static void receiveOrder() {
@@ -314,35 +251,40 @@ public class DSA_project {
 
             if (o.orderID == id) {
 
+                String productName = o.productName;
+                int quantity = o.quantity;
+
+                boolean found = false;
+
                 for (int j = 0; j < products.size(); j++) {
                     Product p = products.get(j);
 
-                    if (p.name.equalsIgnoreCase(o.productName)) {
-                        p.quantity += o.quantity;
-
-                        orders.remove(i);
-                        saveData();
+                    if (p.name.equalsIgnoreCase(productName)) {
+                        p.quantity += quantity;
+                        found = true;
 
                         output.setText(
                                 "Order received successfully!"
-                                + "\nUpdated " + p.name
-                                + " quantity: " + p.quantity);
+                                + "\nProduct: " + p.name
+                                + "\nUpdated Quantity: " + p.quantity);
 
-                        return;
+                        break;
                     }
                 }
 
-                products.add(new Product(
-                        o.productName, o.quantity, 0));
+                if (!found) {
+                    products.add(new Product(
+                            productName, quantity, 0));
+
+                    output.setText(
+                            "New product added to inventory!"
+                            + "\nProduct: " + productName
+                            + "\nQuantity: " + quantity
+                            + "\nIndividual Price: 0.0");
+                }
 
                 orders.remove(i);
                 saveData();
-
-                output.setText(
-                        "New product added to inventory!"
-                        + "\nProduct: " + o.productName
-                        + "\nQuantity: " + o.quantity
-                        + "\nIndividual Price: 0.0");
 
                 return;
             }
@@ -373,39 +315,6 @@ public class DSA_project {
         }
     }
 
-    static void displayAllItems() {
-        if (products.isEmpty()) {
-            output.setText("Inventory is empty!");
-            return;
-        }
-
-        String result = "===== COMPLETE INVENTORY =====\n";
-
-        double grandTotal = 0;
-        int totalQuantity = 0;
-
-        for (int i = 0; i < products.size(); i++) {
-            Product p = products.get(i);
-
-            double totalValue = p.quantity * p.price;
-
-            result += "\nProduct: " + p.name
-                    + "\nQuantity: " + p.quantity
-                    + "\nIndividual Price: " + p.price
-                    + "\nTotal Stock Value: " + totalValue
-                    + "\n";
-
-            totalQuantity += p.quantity;
-            grandTotal += totalValue;
-        }
-
-        result += "\nTotal Items Quantity: " + totalQuantity
-                + "\nGrand Total Stock Value: " + grandTotal;
-
-        output.setText(result);
-        output.setCaretPosition(0);
-    }
-
     static void removeStock() {
         String name = ask("Enter product name:");
 
@@ -417,6 +326,7 @@ public class DSA_project {
             Product p = products.get(i);
 
             if (p.name.equalsIgnoreCase(name)) {
+
                 Integer quantity = askNumber(
                         "Enter quantity to remove:");
 
@@ -436,7 +346,9 @@ public class DSA_project {
                 output.setText(
                         "Stock removed successfully!"
                         + "\nProduct: " + p.name
+                        + "\nRemoved Quantity: " + quantity
                         + "\nRemaining Quantity: " + p.quantity);
+
                 return;
             }
         }
@@ -448,6 +360,7 @@ public class DSA_project {
         saveData();
         frame.dispose();
     }
+
     public static void saveData() {
         try {
             PrintWriter writer = new PrintWriter(
@@ -531,7 +444,7 @@ public class DSA_project {
 
         } catch (IOException | NumberFormatException e) {
             JOptionPane.showMessageDialog(
-                    frame,
+                    null,
                     "Error loading data: " + e.getMessage());
         }
     }

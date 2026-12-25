@@ -1,8 +1,8 @@
-
 package com.mycompany.dsa_project;
 
 import java.util.ArrayList;
-import java.util.Scanner;
+import java.awt.*;
+import java.awt.event.*;
 import java.io.*;
 import javax.swing.*;
 
@@ -36,296 +36,426 @@ class StockOrder {
 
 public class DSA_project {
 
-    static Scanner input = new Scanner(System.in);
-
     static ArrayList<Product> products = new ArrayList<>();
     static ArrayList<StockOrder> orders = new ArrayList<>();
 
     static int nextOrderID = 1;
     static String fileName = "inventory.txt";
 
+    static JFrame frame;
+    static JTextArea output;
+
     public static void main(String[] args) {
-
-        loadData();
-
-        int choice;
-
-        do {
-            System.out.println("\n===== CLOTHING INVENTORY SYSTEM =====");
-            System.out.println("1. View Total Stock");
-            System.out.println("2. View Individual Product Stock");
-            System.out.println("3. View Total Stock Value");
-            System.out.println("4. Place Stock Order");
-            System.out.println("5. View Pending Orders");
-            System.out.println("6. Receive Stock Order");
-            System.out.println("7. Exit");
-            System.out.println("8. Reset Inventory");
-            System.out.println("9. Display All Inventory Items");
-            System.out.println("10. Remove Stock items");
-
-            System.out.print("Enter your choice: ");
-            choice = input.nextInt();
-
-            switch (choice) {
-
-                case 1:
-                    viewTotalStock();
-                    break;
-
-                case 2:
-                    viewProductStock();
-                    break;
-
-                case 3:
-                    calculateStockValue();
-                    break;
-
-                case 4:
-                    placeOrder();
-                    break;
-
-                case 5:
-                    viewPendingOrders();
-                    break;
-
-                case 6:
-                    receiveOrder();
-                    break;
-
-                case 7:
-                    saveData();
-                    System.out.println("Exiting system...");
-                    break;
-
-                case 8:
-                    resetInventory();
-                    break;
-
-                case 9:
-                    displayAllItems();
-                    break;
-                case 10:
-                    removeStock();
-                    break;
-
-                default:
-                    System.out.println("Invalid choice!");
-            }
-
-        } while (choice != 7);
+        SwingUtilities.invokeLater(() -> {
+            loadData();
+            createGUI();
+        });
     }
 
-    public static void viewTotalStock() {
+    static void createGUI() {
+        frame = new JFrame("Clothing Inventory System");
+        frame.setSize(850, 550);
+        frame.setLocationRelativeTo(null);
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 
+        frame.addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                exitSystem();
+            }
+        });
+
+        JLabel heading = new JLabel(
+                "CLOTHING INVENTORY SYSTEM",
+                SwingConstants.CENTER);
+
+        heading.setFont(new Font("Arial", Font.BOLD, 24));
+        heading.setBorder(
+                BorderFactory.createEmptyBorder(15, 5, 15, 5));
+
+        frame.add(heading, BorderLayout.NORTH);
+
+        JPanel buttons = new JPanel(new GridLayout(0, 1, 5, 5));
+
+        buttons.setBorder(
+                BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        String[] names = {
+            "View Total Stock",
+            "View Individual Product Stock",
+            "View Total Stock Value",
+            "Place Stock Order",
+            "View Pending Orders",
+            "Receive Stock Order",
+            "Reset Inventory",
+            "Display All Inventory Items",
+            "Remove Stock Items",
+            "Exit"
+        };
+
+        for (int i = 0; i < names.length; i++) {
+            JButton button = new JButton(names[i]);
+
+            final int choice = i;
+
+            button.addActionListener(e -> handleChoice(choice));
+            buttons.add(button);
+        }
+
+        frame.add(buttons, BorderLayout.WEST);
+
+        output = new JTextArea();
+        output.setEditable(false);
+        output.setFont(new Font("Monospaced", Font.PLAIN, 15));
+        output.setMargin(new Insets(15, 15, 15, 15));
+
+        frame.add(new JScrollPane(output), BorderLayout.CENTER);
+
+        displayAllItems();
+
+        frame.setVisible(true);
+    }
+
+    static void handleChoice(int choice) {
+        switch (choice) {
+            case 0:
+                viewTotalStock();
+                break;
+
+            case 1:
+                viewProductStock();
+                break;
+
+            case 2:
+                calculateStockValue();
+                break;
+
+            case 3:
+                placeOrder();
+                break;
+
+            case 4:
+                viewPendingOrders();
+                break;
+
+            case 5:
+                receiveOrder();
+                break;
+
+            case 6:
+                resetInventory();
+                break;
+
+            case 7:
+                displayAllItems();
+                break;
+
+            case 8:
+                removeStock();
+                break;
+
+            case 9:
+                exitSystem();
+                break;
+        }
+    }
+
+    static String ask(String message) {
+        String value = JOptionPane.showInputDialog(frame, message);
+
+        if (value == null) {
+            return null;
+        }
+
+        value = value.trim();
+
+        if (value.length() == 0 || value.indexOf('|') != -1) {
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Enter a non-empty value without |.");
+
+            return null;
+        }
+
+        return value;
+    }
+
+    static Integer askNumber(String message) {
+        String value = ask(message);
+
+        if (value == null) {
+            return null;
+        }
+
+        try {
+            int number = Integer.parseInt(value);
+
+            if (number > 0) {
+                return number;
+            }
+
+        } catch (NumberFormatException e) {
+        }
+
+        JOptionPane.showMessageDialog(
+                frame,
+                "Enter a positive whole number.");
+
+        return null;
+    }
+
+    static void viewTotalStock() {
         int total = 0;
 
         for (int i = 0; i < products.size(); i++) {
             total += products.get(i).quantity;
         }
 
-        System.out.println("Total Stock Quantity: " + total);
+        output.setText("Total Stock Quantity: " + total);
     }
 
-    public static void viewProductStock() {
+    static void viewProductStock() {
+        String name = ask("Enter product name:");
 
-        System.out.print("Enter product name: ");
-        String name = input.next();
-
-        boolean found = false;
-
-        for (int i = 0; i < products.size(); i++) {
-
-            if (products.get(i).name.equalsIgnoreCase(name)) {
-
-                double totalValue = products.get(i).quantity
-                        * products.get(i).price;
-
-                System.out.println("\n===== PRODUCT DETAILS =====");
-                System.out.println("Product: " + products.get(i).name);
-                System.out.println("Quantity: " + products.get(i).quantity);
-                System.out.println("Individual Price: " + products.get(i).price);
-                System.out.println("Total Stock Value: " + totalValue);
-
-                found = true;
-                break;
-            }
-        }
-
-        if (found == false) {
-            System.out.println("Product not found!");
-        }
-    }
-
-    public static void calculateStockValue() {
-
-        double totalValue = 0;
-
-        for (int i = 0; i < products.size(); i++) {
-
-            totalValue += products.get(i).quantity
-                    * products.get(i).price;
-        }
-
-        System.out.println("Total Stock Value: " + totalValue);
-    }
-
-    public static void placeOrder() {
-
-        System.out.print("Enter product name: ");
-        String name = input.next();
-
-        System.out.print("Enter order quantity: ");
-        int quantity = input.nextInt();
-
-        if (quantity <= 0) {
-            System.out.println("Invalid quantity!");
+        if (name == null) {
             return;
         }
 
-        System.out.print("Enter supplier name: ");
-        String supplier = input.next();
+        for (int i = 0; i < products.size(); i++) {
+            Product p = products.get(i);
 
-        StockOrder order = new StockOrder(
-                nextOrderID, name, quantity, supplier);
-
-        orders.add(order);
-
-        System.out.println("Order placed successfully!");
-        System.out.println("Order ID: " + nextOrderID);
-
-        nextOrderID++;
-    }
-
-    public static void viewPendingOrders() {
-
-        if (orders.isEmpty()) {
-            System.out.println("No pending orders!");
-            return;
-        }
-
-        System.out.println("\n===== PENDING ORDERS =====");
-
-        for (int i = 0; i < orders.size(); i++) {
-
-            System.out.println("\nOrder ID: " + orders.get(i).orderID);
-            System.out.println("Product: " + orders.get(i).productName);
-            System.out.println("Quantity: " + orders.get(i).quantity);
-            System.out.println("Supplier: " + orders.get(i).supplier);
-            System.out.println("Status: Pending");
-        }
-    }
-
-    public static void receiveOrder() {
-
-        System.out.print("Enter Order ID: ");
-        int id = input.nextInt();
-
-        for (int i = 0; i < orders.size(); i++) {
-
-            if (orders.get(i).orderID == id) {
-
-                String productName = orders.get(i).productName;
-                int quantity = orders.get(i).quantity;
-
-                boolean found = false;
-
-                for (int j = 0; j < products.size(); j++) {
-
-                    if (products.get(j).name.equalsIgnoreCase(productName)) {
-
-                        products.get(j).quantity += quantity;
-                        found = true;
-
-                        System.out.println("Order received successfully!");
-                        System.out.println("Updated "
-                                + products.get(j).name
-                                + " quantity: "
-                                + products.get(j).quantity);
-
-                        break;
-                    }
-                }
-
-                if (found == false) {
-
-                    products.add(new Product(productName, quantity, 0));
-
-                    System.out.println("New product added to inventory!");
-                    System.out.println("Product: " + productName);
-                    System.out.println("Quantity: " + quantity);
-                    System.out.println("Individual Price: 0.0");
-                }
-
-                orders.remove(i);
+            if (p.name.equalsIgnoreCase(name)) {
+                output.setText(
+                        "===== PRODUCT DETAILS =====\n\n"
+                        + "Product: " + p.name
+                        + "\nQuantity: " + p.quantity
+                        + "\nIndividual Price: " + p.price
+                        + "\nTotal Stock Value: "
+                        + (p.quantity * p.price));
 
                 return;
             }
         }
 
-        System.out.println("Pending order ID not found!");
+        output.setText("Product not found!");
     }
 
-    public static void resetInventory() {
+    static void calculateStockValue() {
+        double total = 0;
 
-        System.out.print("Are you sure you want to reset inventory? (yes/no): ");
-        String answer = input.next();
+        for (int i = 0; i < products.size(); i++) {
+            total += products.get(i).quantity
+                    * products.get(i).price;
+        }
 
-        if (answer.equalsIgnoreCase("yes")) {
+        output.setText("Total Stock Value: " + total);
+    }
+
+    static void placeOrder() {
+        String name = ask("Enter product name:");
+
+        if (name == null) {
+            return;
+        }
+
+        Integer quantity = askNumber("Enter order quantity:");
+
+        if (quantity == null) {
+            return;
+        }
+
+        String supplier = ask("Enter supplier name:");
+
+        if (supplier == null) {
+            return;
+        }
+
+        orders.add(new StockOrder(
+                nextOrderID, name, quantity, supplier));
+
+        output.setText(
+                "Order placed successfully!\nOrder ID: "
+                + nextOrderID);
+
+        nextOrderID++;
+
+        saveData();
+    }
+
+    static void viewPendingOrders() {
+        if (orders.isEmpty()) {
+            output.setText("No pending orders!");
+            return;
+        }
+
+        String result = "===== PENDING ORDERS =====\n";
+
+        for (int i = 0; i < orders.size(); i++) {
+            StockOrder o = orders.get(i);
+
+            result += "\nOrder ID: " + o.orderID
+                    + "\nProduct: " + o.productName
+                    + "\nQuantity: " + o.quantity
+                    + "\nSupplier: " + o.supplier
+                    + "\nStatus: Pending\n";
+        }
+
+        output.setText(result);
+    }
+
+    static void receiveOrder() {
+        Integer id = askNumber("Enter Order ID:");
+
+        if (id == null) {
+            return;
+        }
+
+        for (int i = 0; i < orders.size(); i++) {
+            StockOrder o = orders.get(i);
+
+            if (o.orderID == id) {
+
+                for (int j = 0; j < products.size(); j++) {
+                    Product p = products.get(j);
+
+                    if (p.name.equalsIgnoreCase(o.productName)) {
+                        p.quantity += o.quantity;
+
+                        orders.remove(i);
+                        saveData();
+
+                        output.setText(
+                                "Order received successfully!"
+                                + "\nUpdated " + p.name
+                                + " quantity: " + p.quantity);
+
+                        return;
+                    }
+                }
+
+                products.add(new Product(
+                        o.productName, o.quantity, 0));
+
+                orders.remove(i);
+                saveData();
+
+                output.setText(
+                        "New product added to inventory!"
+                        + "\nProduct: " + o.productName
+                        + "\nQuantity: " + o.quantity
+                        + "\nIndividual Price: 0.0");
+
+                return;
+            }
+        }
+
+        output.setText("Pending order ID not found!");
+    }
+
+    static void resetInventory() {
+        int answer = JOptionPane.showConfirmDialog(
+                frame,
+                "Are you sure you want to reset inventory?",
+                "Reset Inventory",
+                JOptionPane.YES_NO_OPTION);
+
+        if (answer == JOptionPane.YES_OPTION) {
 
             for (int i = 0; i < products.size(); i++) {
                 products.get(i).quantity = 0;
             }
 
-            System.out.println("Inventory reset successfully!");
+            saveData();
+
+            output.setText("Inventory reset successfully!");
 
         } else {
-
-            System.out.println("Inventory reset cancelled.");
+            output.setText("Inventory reset cancelled.");
         }
     }
 
-    public static void displayAllItems() {
-
+    static void displayAllItems() {
         if (products.isEmpty()) {
-            System.out.println("Inventory is empty!");
+            output.setText("Inventory is empty!");
             return;
         }
 
-        System.out.println("\n===== COMPLETE INVENTORY =====");
+        String result = "===== COMPLETE INVENTORY =====\n";
 
         double grandTotal = 0;
         int totalQuantity = 0;
 
         for (int i = 0; i < products.size(); i++) {
-
             Product p = products.get(i);
 
             double totalValue = p.quantity * p.price;
 
-            System.out.println("\nProduct: " + p.name);
-            System.out.println("Quantity: " + p.quantity);
-            System.out.println("Individual Price: " + p.price);
-            System.out.println("Total Stock Value: " + totalValue);
+            result += "\nProduct: " + p.name
+                    + "\nQuantity: " + p.quantity
+                    + "\nIndividual Price: " + p.price
+                    + "\nTotal Stock Value: " + totalValue
+                    + "\n";
 
             totalQuantity += p.quantity;
             grandTotal += totalValue;
         }
 
-        System.out.println("\n==============================");
-        System.out.println("Total Items Quantity: " + totalQuantity);
-        System.out.println("Grand Total Stock Value: " + grandTotal);
+        result += "\nTotal Items Quantity: " + totalQuantity
+                + "\nGrand Total Stock Value: " + grandTotal;
+
+        output.setText(result);
+        output.setCaretPosition(0);
     }
 
+    static void removeStock() {
+        String name = ask("Enter product name:");
+
+        if (name == null) {
+            return;
+        }
+
+        for (int i = 0; i < products.size(); i++) {
+            Product p = products.get(i);
+
+            if (p.name.equalsIgnoreCase(name)) {
+                Integer quantity = askNumber(
+                        "Enter quantity to remove:");
+
+                if (quantity == null) {
+                    return;
+                }
+
+                if (quantity > p.quantity) {
+                    output.setText("Not enough stock!");
+                    return;
+                }
+
+                p.quantity -= quantity;
+
+                saveData();
+
+                output.setText(
+                        "Stock removed successfully!"
+                        + "\nProduct: " + p.name
+                        + "\nRemaining Quantity: " + p.quantity);
+                return;
+            }
+        }
+
+        output.setText("Product not found!");
+    }
+
+    static void exitSystem() {
+        saveData();
+        frame.dispose();
+    }
     public static void saveData() {
-
         try {
-
-            PrintWriter writer = new PrintWriter(new FileWriter(fileName));
+            PrintWriter writer = new PrintWriter(
+                    new FileWriter(fileName));
 
             writer.println("NEXT|" + nextOrderID);
 
             for (int i = 0; i < products.size(); i++) {
-
                 Product p = products.get(i);
 
                 writer.println("P|" + p.name + "|"
@@ -333,7 +463,6 @@ public class DSA_project {
             }
 
             for (int i = 0; i < orders.size(); i++) {
-
                 StockOrder o = orders.get(i);
 
                 writer.println("O|" + o.orderID + "|"
@@ -343,23 +472,17 @@ public class DSA_project {
 
             writer.close();
 
-            System.out.println("Data saved successfully!");
-
         } catch (IOException e) {
-
-            System.out.println("Error saving data!");
-            System.out.println(e.getMessage());
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Error saving data: " + e.getMessage());
         }
     }
 
     public static void loadData() {
-
         File file = new File(fileName);
 
         if (!file.exists()) {
-
-            System.out.println("No saved data found.");
-            System.out.println("Creating new inventory...");
 
             products.add(new Product("Shirts", 10, 2000));
             products.add(new Product("Pants", 15, 3000));
@@ -370,8 +493,8 @@ public class DSA_project {
         }
 
         try {
-
-            BufferedReader reader = new BufferedReader(new FileReader(file));
+            BufferedReader reader = new BufferedReader(
+                    new FileReader(file));
 
             String line;
 
@@ -389,7 +512,8 @@ public class DSA_project {
                     int quantity = Integer.parseInt(data[2]);
                     double price = Double.parseDouble(data[3]);
 
-                    products.add(new Product(name, quantity, price));
+                    products.add(new Product(
+                            name, quantity, price));
 
                 } else if (data[0].equals("O")) {
 
@@ -405,12 +529,10 @@ public class DSA_project {
 
             reader.close();
 
-            System.out.println("Saved data loaded successfully!");
-
         } catch (IOException | NumberFormatException e) {
-
-            System.out.println("Error loading saved data!");
-            System.out.println(e.getMessage());
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Error loading data: " + e.getMessage());
         }
     }
 }
